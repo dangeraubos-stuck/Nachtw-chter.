@@ -1,0 +1,237 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NACHTWÄCHTER AI</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#030712;
+ color:#e5f3ff;
+ font-family:Arial,sans-serif;
+ text-align:center;
+}
+header{
+ padding:22px;
+ color:#55caff;
+ letter-spacing:4px;
+ font-weight:bold;
+ border-bottom:1px solid #123b5a;
+}
+.container{
+ max-width:650px;
+ margin:35px auto;
+ padding:20px;
+}
+.robot{
+ width:125px;
+ height:125px;
+ margin:20px auto;
+ border:3px solid #36baff;
+ border-radius:35px;
+ background:radial-gradient(circle,#174d75,#06101f);
+ box-shadow:0 0 30px #168bdc;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ font-size:65px;
+ animation:float 3s infinite ease-in-out;
+}
+@keyframes float{
+ 50%{transform:translateY(-12px)}
+}
+h1{color:#55caff}
+p{line-height:1.7;color:#b7d6ee}
+.dialog{
+ background:#0b1c30;
+ border:1px solid #17618e;
+ border-radius:15px;
+ padding:18px;
+ margin:20px 0;
+ min-height:65px;
+}
+button{
+ width:100%;
+ padding:14px;
+ margin:7px 0;
+ border:1px solid #36baff;
+ border-radius:10px;
+ background:#0c2943;
+ color:white;
+ font-size:15px;
+ cursor:pointer;
+}
+button:hover{
+ background:#12629a;
+ box-shadow:0 0 15px #168bdc;
+}
+.option{text-align:left}
+.hidden{display:none}
+.small{font-size:12px;color:#6599bd}
+#progress{color:#55caff}
+</style>
+</head>
+
+<body>
+<header>NACHTWÄCHTER</header>
+
+<div class="container">
+
+<section id="welcome">
+ <div class="robot">🤖</div>
+ <h1>NACHTWÄCHTER AI</h1>
+ <div class="dialog" id="greeting">
+ Halo, pemain! Selamat datang.
+ Aku adalah NACHTWÄCHTER AI.
+ Apakah kamu ingin bermain denganku?
+ </div>
+ <button onclick="startQuiz()">YA, AKU SIAP</button>
+ <button onclick="decline()">TIDAK SEKARANG</button>
+ <p class="small">AN INTERACTIVE RANDOM QUIZ</p>
+</section>
+
+<section id="quiz" class="hidden">
+ <div class="robot" id="quizRobot">🤖</div>
+ <h1>RANDOM QUIZ</h1>
+ <p id="progress"></p>
+ <div class="dialog" id="question"></div>
+ <div id="answers"></div>
+ <p id="feedback"></p>
+ <button id="next" class="hidden" onclick="nextQuestion()">PERTANYAAN BERIKUTNYA</button>
+</section>
+
+<section id="result" class="hidden">
+ <div class="robot">🤖</div>
+ <h1>PERMAINAN SELESAI</h1>
+ <div class="dialog" id="score"></div>
+ <h3>Pesan dari NACHTWÄCHTER AI</h3>
+ <div class="dialog" id="romantic"></div>
+ <button onclick="startQuiz()">MAIN LAGI</button>
+ <button onclick="home()">KEMBALI KE BERANDA</button>
+</section>
+
+</div>
+
+<script>
+const questions=[
+{q:"Apa planet terbesar di tata surya?",a:["Mars","Jupiter","Venus","Merkurius"],c:1},
+{q:"Apa rumus kimia air?",a:["CO2","O2","H2O","NaCl"],c:2},
+{q:"Organ tubuh apa yang memompa darah?",a:["Paru-paru","Jantung","Ginjal","Hati"],c:1},
+{q:"Siapa penemu teori relativitas?",a:["Isaac Newton","Albert Einstein","Galileo","Tesla"],c:1},
+{q:"Hewan terbesar di dunia?",a:["Gajah","Hiu putih","Paus biru","Jerapah"],c:2},
+{q:"Berapa sisi pada segitiga?",a:["2","3","4","5"],c:1},
+{q:"Apa ibu kota Jepang?",a:["Seoul","Beijing","Tokyo","Bangkok"],c:2},
+{q:"Bagian komputer yang menjadi pusat pemrosesan?",a:["CPU","Monitor","Mouse","Keyboard"],c:0},
+{q:"Gas yang diserap tumbuhan saat fotosintesis?",a:["Oksigen","Karbon dioksida","Nitrogen","Helium"],c:1},
+{q:"Berapa jumlah warna pelangi yang umum dikenal?",a:["5","6","7","8"],c:2},
+{q:"Samudra terbesar di dunia?",a:["Atlantik","Hindia","Arktik","Pasifik"],c:3},
+{q:"Bahasa pemrograman untuk halaman web?",a:["HTML","Excel","Photoshop","Word"],c:0},
+{q:"Apa satelit alami Bumi?",a:["Matahari","Bulan","Mars","Venus"],c:1},
+{q:"Berapa hasil 12 × 8?",a:["86","92","96","108"],c:2},
+{q:"Hewan yang dikenal sebagai raja hutan?",a:["Harimau","Singa","Serigala","Beruang"],c:1}
+];
+
+const messages=[
+"Di antara jutaan bintang, setiap cahaya punya cerita tersendiri. Semoga harimu menjadi salah satu cerita indah itu.",
+"Kadang, hal sederhana seperti sebuah senyuman mampu membuat hari terasa lebih berarti.",
+"Jika dunia adalah langit malam, semoga kamu selalu menemukan cahaya yang menuntun perjalananmu.",
+"Keindahan tidak selalu terlihat oleh mata. Terkadang, ia hadir dalam ketulusan hati.",
+"Jangan lupa, kamu juga pantas mendapatkan kebaikan dan kebahagiaan."
+];
+
+let selected=[];
+let current=0;
+let points=0;
+let answered=false;
+
+function show(id){
+ document.getElementById("welcome").classList.add("hidden");
+ document.getElementById("quiz").classList.add("hidden");
+ document.getElementById("result").classList.add("hidden");
+ document.getElementById(id).classList.remove("hidden");
+}
+
+function startQuiz(){
+ selected=[...questions].sort(()=>Math.random()-0.5);
+ current=0;
+ points=0;
+ show("quiz");
+ displayQuestion();
+}
+
+function decline(){
+ document.getElementById("greeting").textContent=
+ "Tidak masalah. Aku akan menunggu sampai kamu siap. Semoga harimu menyenangkan!";
+}
+
+function displayQuestion(){
+ answered=false;
+ const item=selected[current];
+ document.getElementById("progress").textContent=
+ "PERTANYAAN "+(current+1)+" / 15";
+ document.getElementById("question").textContent=item.q;
+ document.getElementById("feedback").textContent="";
+ document.getElementById("next").classList.add("hidden");
+ document.getElementById("quizRobot").textContent="🤖";
+
+ const box=document.getElementById("answers");
+ box.innerHTML="";
+
+ item.a.forEach((answer,index)=>{
+  const btn=document.createElement("button");
+  btn.className="option";
+  btn.textContent=String.fromCharCode(65+index)+". "+answer;
+  btn.onclick=()=>checkAnswer(index,btn);
+  box.appendChild(btn);
+ });
+}
+
+function checkAnswer(index,button){
+ if(answered)return;
+ answered=true;
+
+ const correct=selected[current].c;
+ const buttons=document.querySelectorAll(".option");
+
+ if(index===correct){
+  points++;
+  document.getElementById("feedback").textContent=
+  "Benar! Hebat, jawabanmu tepat.";
+  document.getElementById("quizRobot").textContent="🤖✨";
+ }else{
+  document.getElementById("feedback").textContent=
+  "Belum tepat. Jawaban yang benar: "+selected[current].a[correct];
+  document.getElementById("quizRobot").textContent="🤖💭";
+ }
+
+ buttons.forEach(b=>b.disabled=true);
+ document.getElementById("next").classList.remove("hidden");
+ document.getElementById("next").textContent=
+ current===14?"LIHAT HASIL":"PERTANYAAN BERIKUTNYA";
+}
+
+function nextQuestion(){
+ current++;
+ if(current<15){
+  displayQuestion();
+ }else{
+  finish();
+ }
+}
+
+function finish(){
+ show("result");
+ document.getElementById("score").textContent=
+ "Skor kamu: "+points*10+" / 150. Kamu menjawab benar "+points+" dari 15 pertanyaan.";
+ document.getElementById("romantic").textContent=
+ messages[Math.floor(Math.random()*messages.length)];
+}
+
+function home(){show("welcome")}
+</script>
+</body>
+</html>
